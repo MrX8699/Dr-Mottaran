@@ -291,6 +291,7 @@ export function HomeContent() {
                 src={withBasePath("/images/luca-mottaran-trattamento-coppettazione.jpeg")}
                 alt={t('images.cupping')}
                 fill
+                sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover"
               />
             </div>

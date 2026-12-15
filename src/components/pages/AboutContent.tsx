@@ -68,6 +68,7 @@ export function AboutContent() {
                   src={withBasePath("/images/luca-mottaran-fisioterapista.jpg")}
                   alt={t('images.portrait')}
                   fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover"
                   priority
                 />
@@ -153,6 +154,7 @@ export function AboutContent() {
                 src={withBasePath("/images/Calia_Derapata.jpg")}
                 alt={t('aboutPage.collaborations.lemans')}
                 fill
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -168,6 +170,7 @@ export function AboutContent() {
                 src={withBasePath("/images/Poggio Podio.jpeg")}
                 alt={t('aboutPage.collaborations.swimming')}
                 fill
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -186,6 +189,7 @@ export function AboutContent() {
                 src={withBasePath("/images/luca-mottaran-international.jpg")}
                 alt={t('aboutPage.collaborations.swimteam')}
                 fill
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                 style={{ objectPosition: 'center min(0px, max(calc(5mm - 30.33cqw), calc(16rem - 125.56cqw)))' }}
               />

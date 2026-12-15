@@ -196,6 +196,7 @@ export function ServicesContent() {
                   src={src}
                   alt={t(altKey)}
                   fill
+                  sizes="(min-width: 768px) 33vw, 100vw"
                   className={`object-cover ${position} transition-all duration-1000 ease-in-out group-hover:scale-105 ${
                     index === activeManualImage ? "opacity-100" : "opacity-0"
                   }`}
@@ -213,6 +214,7 @@ export function ServicesContent() {
                 src={withBasePath("/images/lata-masi.webp")}
                 alt={t('images.motorsport')}
                 fill
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -227,6 +229,7 @@ export function ServicesContent() {
                 src={withBasePath("/images/movimento.webp")}
                 alt={t('servicesPage.gallery.assessment')}
                 fill
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
