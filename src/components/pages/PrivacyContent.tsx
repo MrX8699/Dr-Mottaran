@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer"
 import { getTranslation } from "@/lib/translations"
 import type { Language } from "@/lib/i18n"
 import { site, formatAddress } from "@/lib/site"
+import { trackProps } from "@/lib/track"
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
@@ -116,11 +117,11 @@ export function PrivacyContent({ lang }: { lang: Language }) {
                   <dl className="mt-4 grid sm:grid-cols-[auto_1fr] gap-x-6 gap-y-1 sm:gap-y-3 text-lg text-foreground/80">
                     <dt className="font-semibold text-foreground">{t("privacy.controller.email")}</dt>
                     <dd className="mb-3 sm:mb-0 break-words">
-                      <a href={`mailto:${site.email}`} className="text-primary hover:text-primary/80 transition-colors">{site.email}</a>
+                      <a href={`mailto:${site.email}`} className="text-primary hover:text-primary/80 transition-colors" {...trackProps("email", { place: "privacy" })}>{site.email}</a>
                     </dd>
                     <dt className="font-semibold text-foreground">{t("privacy.controller.phone")}</dt>
                     <dd className="mb-3 sm:mb-0">
-                      <a href={`tel:${site.phone}`} className="text-primary hover:text-primary/80 transition-colors">{site.phoneDisplay}</a>
+                      <a href={`tel:${site.phone}`} className="text-primary hover:text-primary/80 transition-colors" {...trackProps("phone", { place: "privacy" })}>{site.phoneDisplay}</a>
                     </dd>
                     <dt className="font-semibold text-foreground">{t("privacy.controller.locations")}</dt>
                     <dd>

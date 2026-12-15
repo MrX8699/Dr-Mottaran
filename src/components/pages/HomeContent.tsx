@@ -12,6 +12,7 @@ import { areaKeys, pagePath } from "@/lib/routes"
 import { MoreLink } from "@/components/MoreLink"
 import { getWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp"
 import { site, formatAddress, mapsUrl } from "@/lib/site"
+import { track, trackProps } from "@/lib/track"
 import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import Link from "next/link"
@@ -77,6 +78,7 @@ export function HomeContent() {
       message,
     ].filter((line): line is string => line !== null).join('\n')
 
+    track('contact-form', { place: 'contact' })
     window.open(whatsappUrl(lines), '_blank', 'noopener,noreferrer')
     form.reset()
   }
@@ -135,6 +137,7 @@ export function HomeContent() {
                 href={whatsappUrl(getWhatsAppMessage(t))}
                 target="_blank"
                 rel="noopener noreferrer"
+                {...trackProps("whatsapp", { place: "hero" })}
                 className="inline-flex items-center justify-center gap-3 px-6 py-3 rounded-md text-base font-medium text-white bg-[#25D366] shadow-sm hover:brightness-95 transition-colors"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -146,6 +149,7 @@ export function HomeContent() {
               <a
                 ref={callButtonRef}
                 href={`tel:${site.phone}`}
+                {...trackProps("phone", { place: "hero" })}
                 onClick={(e) => {
                   const isMobile = window.matchMedia('(pointer: coarse)').matches
                   if (!isMobile) {
@@ -359,7 +363,7 @@ export function HomeContent() {
                 </svg>
               </div>
               <h3 className="font-semibold text-foreground mb-2">{t('contact.phone.label')}</h3>
-              <a href={`tel:${site.phone}`} className="text-foreground/70 hover:text-primary transition-colors">{site.phoneDisplay}</a>
+              <a href={`tel:${site.phone}`} className="text-foreground/70 hover:text-primary transition-colors" {...trackProps("phone", { place: "contact" })}>{site.phoneDisplay}</a>
             </div>
             <div>
               <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -368,7 +372,7 @@ export function HomeContent() {
                 </svg>
               </div>
               <h3 className="font-semibold text-foreground mb-2">{t('contact.email.label')}</h3>
-              <a href={`mailto:${site.email}`} className="text-foreground/70 hover:text-primary transition-colors">{site.email}</a>
+              <a href={`mailto:${site.email}`} className="text-foreground/70 hover:text-primary transition-colors" {...trackProps("email", { place: "contact" })}>{site.email}</a>
             </div>
           </div>
 
@@ -376,7 +380,7 @@ export function HomeContent() {
           <div className="mt-12">
             <h3 className="font-serif text-2xl md:text-3xl font-medium text-foreground text-center mb-2">{t('contact.locations.title')}</h3>
             <p className="text-center text-foreground/75 mb-6">{t('contact.hours')}</p>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {site.locations.map((location) => (
                 <Card key={location.id} className="p-6 shadow-none text-center">
                   <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -392,12 +396,24 @@ export function HomeContent() {
                       href={mapsUrl(location)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      {...trackProps("directions", { place: "contact", studio: location.id })}
                       className="text-primary hover:text-primary/80 font-medium transition-colors"
                     >
                       {t('contact.locations.directions')}
                     </a>
-                    <Link href={pagePath(language, location.id)} className="text-primary hover:text-primary/80 font-medium transition-colors">
-                      {t('landing.location.more')}
+                    {location.booking && (
+                      <a
+                        href={location.booking.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:text-primary/80 font-medium transition-colors"
+                        {...trackProps("booking", { place: "contact", studio: location.id })}
+                      >
+                        {t('contact.locations.book')} {location.booking.name}
+                      </a>
+                    )}
+                    <Link href={pagePath(language, location.page)} className="text-primary hover:text-primary/80 font-medium transition-colors">
+                      {t(`landing.${location.page}.name`)}
                     </Link>
                   </div>
                 </Card>

@@ -4,8 +4,9 @@ import Link from "next/link"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { getTranslation } from "@/lib/translations"
 import { localizedHref } from "@/lib/i18n"
-import { areaKeys, pagePath } from "@/lib/routes"
+import { areaKeys, locationKeys, pagePath } from "@/lib/routes"
 import { site, formatAddress, mapsUrl } from "@/lib/site"
+import { trackProps } from "@/lib/track"
 
 export function Footer() {
   const { language } = useLanguage()
@@ -28,9 +29,9 @@ export function Footer() {
               <li><Link href={localizedHref(language, "/services")} className="text-white/80 hover:text-white transition-colors">{t('nav.services')}</Link></li>
               <li><Link href={localizedHref(language, "/approach")} className="text-white/80 hover:text-white transition-colors">{t('nav.approach')}</Link></li>
               <li><Link href={localizedHref(language, "/#contact")} className="text-white/80 hover:text-white transition-colors">{t('nav.contact')}</Link></li>
-              {site.locations.map((location) => (
-                <li key={location.id}>
-                  <Link href={pagePath(language, location.id)} className="text-white/80 hover:text-white transition-colors">{t(`landing.${location.id}.name`)}</Link>
+              {locationKeys.map((key) => (
+                <li key={key}>
+                  <Link href={pagePath(language, key)} className="text-white/80 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
                 </li>
               ))}
               {areaKeys.map((key) => (
@@ -45,13 +46,13 @@ export function Footer() {
             <address className="not-italic space-y-3 text-white/80">
               {site.locations.map((location) => (
                 <p key={location.id}>
-                  <a href={mapsUrl(location)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                  <a href={mapsUrl(location)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" {...trackProps("directions", { place: "footer", studio: location.id })}>
                     {formatAddress(location)}
                   </a>
                 </p>
               ))}
               <p>
-                <a href={`tel:${site.phone}`} className="hover:text-white transition-colors">{site.phoneDisplay}</a>
+                <a href={`tel:${site.phone}`} className="hover:text-white transition-colors" {...trackProps("phone", { place: "footer" })}>{site.phoneDisplay}</a>
               </p>
               <p>{t('contact.hours')}</p>
             </address>

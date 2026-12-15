@@ -59,14 +59,14 @@ export function siteGraph(lang: Language) {
     "@id": ids.location(location.id),
     name: `${site.name} (${location.label})`,
     description: `${jobTitle[lang]}. ${byAppointment[lang]}`,
-    // Each studio's own page (/imola/, /portomaggiore/)
-    url: `${SITE_URL}${pagePath(lang, location.id)}`,
+    // The town's page (/imola/, /portomaggiore/)
+    url: `${SITE_URL}${pagePath(lang, location.page)}`,
     image: `${SITE_URL}${site.portrait}`,
     telephone: site.phone,
     email: site.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: location.streetAddress,
+      streetAddress: location.venue ? `${location.venue}, ${location.streetAddress}` : location.streetAddress,
       postalCode: location.postalCode,
       addressLocality: location.locality,
       addressRegion: location.region,
@@ -74,12 +74,15 @@ export function siteGraph(lang: Language) {
     },
     hasMap: mapsUrl(location),
     areaServed: (location.areaServed as readonly string[]).map((name) => ({ "@type": "City", name })),
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: site.hours.opens,
-      closes: site.hours.closes,
-    },
+    // Only where site.hours is Luca's own schedule, not a host centre's.
+    ...(location.ownHours && {
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: site.hours.opens,
+        closes: site.hours.closes,
+      },
+    }),
     employee: { "@id": ids.person },
     // The studio's Google Maps listing, when it has one, tells Google that
     // the listing and this page are the same practice.
