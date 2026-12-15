@@ -36,7 +36,8 @@ Open [http://localhost:3000](http://localhost:3000) for the Italian site and [ht
 | `npm run build` | Production build. With `GITHUB_PAGES=true` it is the static export used for GitHub Pages (output in `out/`) |
 | `npm run start` | Serve a production build (server mode) |
 | `npm run format` | Format `src/` with Biome (`biome format --write .`) |
-| `npm run health` | Site health check (`scripts/site-health.mjs`): live pages, redirects, certificate, domain, DNS, releases, CI, Dependabot, `npm audit`. Writes `monitoring/site-health.json` for the Site Health dashboard. Safe while `npm run dev` runs |
+| `npm run health` | Site health check (`scripts/site-health.mjs`): live pages, redirects, certificate, domain, DNS, releases, CI, Dependabot, `npm audit`, plus visits, contact clicks and Google positions. Writes `monitoring/site-health.json` for the Site Health dashboard. Safe while `npm run dev` runs |
+| `npm run rankings` | Google position check for the tracked searches (`scripts/rankings.mjs`, via SerpApi). `npm run health` runs it once a day by itself; run it alone with `--force` to check again, `--deep` to look at pages 2 and 3 too |
 
 **Do not run `npm run build` or `npm run start` in the same folder while `npm run dev` is running.** They write to the same `.next` folder and corrupt the dev server's cache (the browser shows "Internal Server Error"). If that happens: stop the dev server, delete `.next`, restart `npm run dev`. For a local production check, build in a separate worktree:
 
@@ -73,6 +74,7 @@ src/
                      PrivacyContent is the privacy policy
     RootDocument.tsx <html> shell used by both root layouts (font, JSON-LD, language)
     Analytics.tsx    Umami visit counter script (only when site.analytics.websiteId is set)
+    ClickTracking.tsx  Sends clicks on data-track links to Umami as contact events
     Nav.tsx, Footer.tsx, LanguageSwitcher.tsx, JsonLd.tsx, MoreLink.tsx, ui/
   lib/
     site.ts          Name, phone, email, addresses, Google Maps listings, hours, social links, site URL, analytics ID (single source of truth)
@@ -82,21 +84,24 @@ src/
     structuredData.ts  schema.org JSON-LD (WebSite, Person, Physiotherapy, ProfilePage, BreadcrumbList)
     translations.ts  All visible text, in "it" and "en"
     i18n.ts          Language helpers (localizedHref, alternateLanguagePath)
+    track.ts         Contact events counted in Umami (WhatsApp, phone, email, directions, booking, language)
 public/
   images/, og.jpg, og-en.jpg, CNAME
 scripts/
   site-health.mjs    Site health check for the monitoring dashboard ("npm run health")
-monitoring/          Output of the health check and its daily history (gitignored, local only)
+  rankings.mjs       Daily Google position check for the tracked searches ("npm run rankings")
+monitoring/          Output of the health check, its daily history and the API keys (gitignored, local only)
 ```
 
 Conventions:
 
 - **Text:** every visible string lives in `src/lib/translations.ts`, always in both `it` and `en`. No dashes in visible text.
-- **Contact details:** change phone, addresses or hours only in `src/lib/site.ts`; the page, footer, WhatsApp links and structured data read from it. Keep them identical to the studios' Google Business Profiles. A studio with a profile has its listing link in `googleMaps.url`, which the directions links and structured data use; without one they fall back to an address search.
+- **Contact details:** change phone, addresses or hours only in `src/lib/site.ts`; the page, footer, WhatsApp links and structured data read from it. Keep them identical to the studios' Google Business Profiles and to Doctolib. A studio with a profile has its listing link in `googleMaps.url`, which the directions links and structured data use; without one they fall back to an address search. Each address names the location page that describes it (`page`): Imola has two addresses (Via Banfi 42 and Poliambulatorio Selice 102, Via G. Saragat 1) and one page. An address inside a centre with its own opening hours has `ownHours: false`, so the structured data publishes no hours for it; one with online booking has `booking` (Doctolib for Selice 102).
 - **Languages:** the language comes from the URL (`/` Italian, `/en` English). Internal links use `localizedHref(language, path)`, or `pagePath(language, page)` from `src/lib/routes.ts`.
 - **Area pages:** `/argenta/` and `/ferrara/` are for people searching from nearby towns. There is no studio in those places: each page says so and points to the closest studio (Gambulaga). Never write that the practice is located in a town where it has no studio, and keep the facts on them (towns, addresses) in line with `areaServed` in `src/lib/site.ts`, which feeds the structured data.
 - **Location, area and service pages:** `/imola/`, `/portomaggiore/`, `/argenta/`, `/ferrara/` and `/services/<slug>/` (sports physiotherapy, rehab after surgery, manual therapy and TMJ, shockwave/Tecar/laser) share one template. To add one: a key and URL in `src/lib/routes.ts`, title and description in `src/lib/seo.ts`, sections in `src/lib/landingPages.ts`, text under `landing.<key>.` in `src/lib/translations.ts` (both languages). The sitemap picks it up automatically.
 - **Visit statistics:** Umami Cloud (Hobby plan, EU data region), dashboard at `https://cloud.umami.is`. The script is added by `src/components/Analytics.tsx` only when `analytics.websiteId` in `src/lib/site.ts` is set, and only counts visits on `drlucamottaran.it`, so local previews are never counted. To switch it off, empty `websiteId` and update the privacy policy.
+- **Contact events:** every WhatsApp, phone, email, directions and booking link, and the language switch, carries `{...trackProps("whatsapp", { place: "hero" })}` (`src/lib/track.ts`); the contact form calls `track("contact-form")`. They show in Umami under Events, and in the dashboard's Contacts table. A new contact link gets the same props. Only the event name and these fixed values are sent, never what a visitor types; the privacy policy (`privacy.analytics.p1`) says so, so keep it in step when adding a kind of event.
 - **Privacy:** the privacy policy (`/privacy/`, structure in `src/components/pages/PrivacyContent.tsx`, text under `privacy.` in `src/lib/translations.ts`) describes what the site does today: no cookies, no browser storage, cookieless visit statistics with Umami Cloud (the only script loaded from another domain), and a contact form that only opens WhatsApp. Anything that changes this (another analytics tool, an embedded map or video, Google Fonts, a form backend, a booking widget, a new host) must update the policy and its "last updated" date in the same change, and may need a consent banner first. The footer links to the policy on every page, and a short notice under the contact form links to it.
 
 ## Monitoring
@@ -106,6 +111,9 @@ The **Site Health dashboard** (a private Claude artifact, link in `CLAUDE.md`) s
 - Every morning a scheduled Claude task (`mottaran-site-health`, in the Claude desktop app) reads Umami, Search Console and Bing in the app's browser, runs `npm run health`, and uploads the result to the dashboard. It runs only while the computer is on and the Claude app is open, and catches up on the next run.
 - To refresh it any time, ask Claude in this project to "refresh the dashboard", or press Run now on the task in the app.
 - `monitoring/history.json` keeps one row per day. It exists only on this computer and is the only copy of the trend, so keep it.
+- **Contacts:** how many visitors tapped WhatsApp, the phone number, the email, directions or Doctolib, and sent the form, over 7 and 30 days (Umami events, see "Contact events" above).
+- **Rankings:** for the searches in `TARGETS` (`scripts/rankings.mjs`: "fisioterapista imola", "fisioterapista gambulaga", "motta", "mottaran", "lucamottaran") the position Google gives today, searched on a phone from Imola, the Province of Ferrara or Italy, whether the practice shows in the Maps box, and Search Console's average position, clicks and impressions for the same search. The daily position comes from SerpApi's free plan (250 searches a month; the check uses about 160).
+- **Keys:** `monitoring/keys.json` holds `{ "serpapi": "...", "umami": "..." }` on this computer only (`SERPAPI_KEY` and `UMAMI_API_KEY` in the environment work too). Without the SerpApi key there is no daily position. With the Umami API key (Umami Cloud → Settings → API keys) visits and contact clicks are read without the browser, so they keep coming when the browser is signed out.
 - Instant alerts come from elsewhere: GitHub emails failed CI and deploy runs, Search Console emails indexing problems. For an email within minutes of the site going down, add a free uptime monitor (for example UptimeRobot) for `https://drlucamottaran.it`.
 
 ## Deployment

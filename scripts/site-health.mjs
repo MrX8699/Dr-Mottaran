@@ -28,6 +28,18 @@
 //   "bing": { "period": "Last 30 days", "clicks": 0, "impressions": 0, "indexed": 0, "sitemap": "Success" }
 //           or { "error": "..." }
 // }
+// Since December 2026 the daily task also reads, when it can:
+//   umami.events   [{ "event": "whatsapp", "last7": 2, "last30": 5 }, ...] from Umami's Events page
+//                  (event names in src/lib/track.ts)
+//   google.tracked [{ "query": "fisioterapista imola", "clicks": 0, "impressions": 7, "ctr": "0%", "position": 49 }]
+//                  for each search in TARGETS (scripts/rankings.mjs), Search Console filtered by that query
+//
+// Two optional keys in monitoring/keys.json (gitignored, this computer only)
+// replace the browser for part of this:
+//   "umami"    Umami Cloud API key (Settings → API keys): visits, pages, sources,
+//              countries and contact events are read from the API, so a signed
+//              out browser no longer leaves the Visits section empty
+//   "serpapi"  SerpApi key: the daily Google position check (scripts/rankings.mjs)
 
 import { readFile, writeFile, mkdir } from "node:fs/promises"
 import { spawnSync } from "node:child_process"
@@ -36,6 +48,7 @@ import { connect as netConnect } from "node:net"
 import { promises as dnsPromises } from "node:dns"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
+import { TARGETS, readKey, runRankings } from "./rankings.mjs"
 
 const DOMAIN = "drlucamottaran.it"
 const SITE = `https://${DOMAIN}`
@@ -302,6 +315,144 @@ function checkWebStats(stats) {
   }
 }
 
+// ---------- Umami API (optional, with a key) ----------
+// The contact events the site sends (src/lib/track.ts), in the order the
+// dashboard lists them.
+const CONTACT_EVENTS = [
+  ["whatsapp", "WhatsApp button"],
+  ["contact-form", "Contact form sent (opens WhatsApp)"],
+  ["phone", "Phone number tapped"],
+  ["email", "Email tapped"],
+  ["directions", "Directions (Google Maps)"],
+  ["booking", "Doctolib booking link"],
+  ["language", "Language switched"],
+]
+
+const UMAMI_API = "https://api.umami.is/v1"
+async function umamiGet(key, websiteId, endpoint, params) {
+  const url = new URL(`${UMAMI_API}/websites/${websiteId}${endpoint}`)
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v))
+  const res = await get(url, { headers: { "User-Agent": "site-health-check", Accept: "application/json", Authorization: `Bearer ${key}` } })
+  if (!res.ok) throw new Error(`Umami API ${res.status} for ${endpoint}`)
+  return res.json()
+}
+
+const num = (v) => (v && typeof v === "object" ? v.value : v) ?? 0
+const duration = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${Math.round(s)}s`)
+const countryName = (() => {
+  const names = new Intl.DisplayNames(["en"], { type: "region" })
+  return (code) => { try { return names.of(code) ?? code } catch { return code } }
+})()
+
+// Same shape as the "umami" part of web-stats.json, plus events.
+async function readUmamiApi(key, websiteId) {
+  const endAt = Date.now()
+  const span = { "Last 24 hours": 864e5, "Last 7 days": 7 * 864e5, "Last 30 days": 30 * 864e5 }
+  const periods = []
+  for (const [period, ms] of Object.entries(span)) {
+    const s = await umamiGet(key, websiteId, "/stats", { startAt: endAt - ms, endAt })
+    const visits = num(s.visits)
+    periods.push({
+      period,
+      visitors: num(s.visitors),
+      visits,
+      views: num(s.pageviews),
+      bounceRate: visits ? `${Math.round((num(s.bounces) / visits) * 100)}%` : "0%",
+      visitDuration: visits ? duration(num(s.totaltime) / visits) : "0s",
+    })
+  }
+  const month = { startAt: endAt - span["Last 30 days"], endAt, limit: 20 }
+  const metric = async (type, fallback) => {
+    try {
+      return await umamiGet(key, websiteId, "/metrics", { ...month, type })
+    } catch (err) {
+      if (!fallback) throw err
+      return umamiGet(key, websiteId, "/metrics", { ...month, type: fallback })
+    }
+  }
+  const pages = (await metric("path", "url")).map((m) => ({ path: m.x, visitors: m.y }))
+  const referrers = (await metric("referrer")).map((m) => ({ source: m.x || "(direct)", visitors: m.y }))
+  const countries = (await metric("country")).map((m) => ({ country: countryName(m.x), visitors: m.y }))
+  const week = await umamiGet(key, websiteId, "/metrics", { type: "event", startAt: endAt - span["Last 7 days"], endAt, limit: 50 })
+  const thirty = await umamiGet(key, websiteId, "/metrics", { type: "event", ...month, limit: 50 })
+  const count = (rows, name) => rows.find((m) => m.x === name)?.y ?? 0
+  const events = CONTACT_EVENTS.map(([event]) => ({ event, last7: count(week, event), last30: count(thirty, event) }))
+  return { periods, pages, referrers, countries, events, source: "Umami API" }
+}
+
+async function collectUmami(stats) {
+  const key = await readKey("umami", "UMAMI_API_KEY")
+  if (!key) return
+  const siteTs = await readFile(path.join(repoRoot, "src/lib/site.ts"), "utf8")
+  const websiteId = siteTs.match(/websiteId:\s*"([^"]*)"/)?.[1]
+  if (!websiteId) return
+  try {
+    const umami = await readUmamiApi(key, websiteId)
+    stats.umami = umami
+    stats.collectedAt ??= new Date().toISOString()
+    add("Visits and search", "Umami API", "ok", "Visits and contact clicks read with the API key")
+  } catch (err) {
+    add("Visits and search", "Umami API", "warn", `Could not read Umami with the API key: ${err.message}`,
+      "Check the \"umami\" key in monitoring/keys.json (Umami Cloud → Settings → API keys). Until then the numbers come from the browser, if it is signed in.")
+  }
+}
+
+// ---------- Google positions (SerpApi) ----------
+async function collectRankings() {
+  let r
+  try {
+    r = await runRankings({ log: () => {} })
+  } catch (err) {
+    add("Visits and search", "Google positions (SerpApi)", "warn", `Check failed: ${err.message}`, "Usually temporary. It runs again on the next check.")
+    return null
+  }
+  if (r.error === "no-key") {
+    add("Visits and search", "Google positions (SerpApi)", "warn", "Not set up: no SerpApi key, so the Rankings section only shows Search Console",
+      "Create a free account at serpapi.com, then ask Claude to add the key to monitoring/keys.json on this computer (never in the repository).")
+  } else if (r.error) {
+    add("Visits and search", "Google positions (SerpApi)", "warn", r.error, "Check the key and the searches left at serpapi.com/dashboard. The free plan has 250 searches a month; the check uses about 160.")
+  } else {
+    const failed = r.results.filter((x) => x.error)
+    if (failed.length) add("Visits and search", "Google positions (SerpApi)", "warn", `${failed.length} of ${r.results.length} searches failed: ${failed.map((x) => `${x.query} (${x.error})`).join(", ")}`, "Usually temporary. It runs again tomorrow.")
+    else add("Visits and search", "Google positions (SerpApi)", "ok", `Checked ${r.results.length} searches${r.searchesLeft != null ? `, ${r.searchesLeft} searches left this month` : ""}`)
+  }
+  return r
+}
+
+const ordinal = (n) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`
+
+// One row per search in TARGETS: today's position from SerpApi next to
+// Search Console's average for the same search.
+function rankingRows(rankings, google) {
+  return TARGETS.map((t) => {
+    const r = rankings?.results?.find((x) => x.query === t.query)
+    const sc = google?.tracked?.find((x) => x.query.toLowerCase() === t.query)
+    let maps = "—"
+    if (r && !r.error && rankings?.day) maps = !r.maps ? "No Maps box" : r.maps.position ? `Yes, ${ordinal(r.maps.position)}` : "Not in it"
+    return {
+      query: t.query,
+      where: t.where,
+      position: r && !r.error && rankings?.day ? (r.position ? String(r.position) : `Not in top ${r.depth}`) : "—",
+      maps,
+      page: r?.url ? r.url.replace(/^https?:\/\/(www\.)?drlucamottaran\.it/, "") || "/" : "",
+      checked: rankings?.checkedAt ?? "",
+      scPosition: sc?.position ?? null,
+      scClicks: sc?.clicks ?? null,
+      scImpressions: sc?.impressions ?? null,
+    }
+  })
+}
+
+function contactRows(umami) {
+  return CONTACT_EVENTS.map(([event, label]) => {
+    // An event nobody triggered is missing from Umami's list: that is a 0,
+    // while no list at all means the clicks were not read.
+    if (!Array.isArray(umami?.events)) return { event, label, last7: null, last30: null }
+    const e = umami.events.find((x) => x.event === event)
+    return { event, label, last7: e?.last7 ?? 0, last30: e?.last30 ?? 0 }
+  })
+}
+
 // ---------- Run ----------
 const startedAt = new Date()
 await guard("Live site", "Pages", checkPages)
@@ -317,8 +468,14 @@ await guard("Releases and code", "Last release deploy", () =>
   checkWorkflow("deploy-pages.yml", "Last release deploy", "The release did not go live; the site stays on the previous version. Open the run, fix the failing step and release a new patch (\"codia\").", ""))
 await guard("Releases and code", "Update pull requests", checkPullRequests)
 await guard("Releases and code", "Dependency security (npm audit)", checkAudit)
-const stats = await readWebStats()
-checkWebStats(stats)
+const stats = (await readWebStats()) ?? {}
+await collectUmami(stats)
+checkWebStats(Object.keys(stats).length ? stats : null)
+if (stats.umami && !stats.umami.error && !Array.isArray(stats.umami.events)) {
+  add("Visits and search", "Contact clicks (Umami events)", "warn", "Visits were read but not the contact clicks",
+    "Add an Umami API key to monitoring/keys.json, or have the daily task read Umami's Events page into web-stats.json (CLAUDE.md, \"Site Health dashboard\").")
+}
+const rankings = await collectRankings()
 
 const counts = { ok: 0, warn: 0, fail: 0 }
 for (const r of rows) counts[r.status]++
@@ -377,6 +534,19 @@ const out = {
     meta: [{ label: "Source", value: "Google Search Console and Bing Webmaster Tools" }, ...statsMeta],
   },
   queries: { rows: (google?.queries ?? []).map((q) => ({ query: q.query, clicks: q.clicks, impressions: q.impressions })), meta: [{ label: "Period", value: google?.period ?? "Last 28 days" }, ...statsMeta] },
+  contacts: {
+    rows: contactRows(umami),
+    meta: [{ label: "Source", value: `Umami events sent by the site (src/lib/track.ts), ${umami?.source ?? "read in the browser"}` }, ...statsMeta],
+  },
+  rankings: {
+    rows: rankingRows(rankings, google),
+    meta: [
+      { label: "Position today", value: "SerpApi, Google Italy searched on a phone from the place shown, once a day (scripts/rankings.mjs)" },
+      { label: "Search Console", value: `Average position, clicks and times shown, ${google?.period ?? "last 28 days"}` },
+      { label: "Checked", value: rankings?.checkedAt ?? "never" },
+      ...statsMeta,
+    ],
+  },
   history: { rows: history, meta: [{ label: "Source", value: "One row per daily run of site-health.mjs" }] },
 }
 
