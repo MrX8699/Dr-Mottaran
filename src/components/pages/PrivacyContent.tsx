@@ -72,7 +72,7 @@ export function PrivacyContent({ lang }: { lang: Language }) {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium text-white mb-4">{t("privacy.title")}</h1>
           <p className="text-lg sm:text-xl text-white/90 mb-4">{t("privacy.subtitle")}</p>
-          <p className="text-sm text-white/70">{t("privacy.updated")}</p>
+          <p className="text-sm text-white/90">{t("privacy.updated")}</p>
         </div>
       </section>
 
