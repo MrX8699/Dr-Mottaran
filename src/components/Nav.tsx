@@ -8,6 +8,7 @@ import { getTranslation } from "@/lib/translations"
 import { localizedHref } from "@/lib/i18n"
 import { LanguageSwitcher } from "@/components/LanguageSwitcher"
 import { getWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp"
+import { trackProps } from "@/lib/track"
 
 type NavLink = "about" | "services" | "approach"
 
@@ -83,7 +84,7 @@ export function Nav({ active }: { active?: NavLink }) {
               <Link href={localizedHref(language, "/#contact")} className="text-foreground hover:text-primary transition-colors">{t('nav.contact')}</Link>
               <LanguageSwitcher />
               <Button asChild className="bg-primary text-primary-foreground hover:brightness-95">
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{t('nav.book')}</a>
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" {...trackProps("whatsapp", { place: "nav" })}>{t('nav.book')}</a>
               </Button>
             </div>
             <button
@@ -125,7 +126,7 @@ export function Nav({ active }: { active?: NavLink }) {
                 <LanguageSwitcher />
               </div>
               <Button asChild className="w-full bg-primary hover:bg-primary/90">
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{t('nav.book')}</a>
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" {...trackProps("whatsapp", { place: "nav" })}>{t('nav.book')}</a>
               </Button>
             </div>
           )}
@@ -142,6 +143,7 @@ export function Nav({ active }: { active?: NavLink }) {
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
+          {...trackProps("whatsapp", { place: "nav" })}
           tabIndex={navVisible ? -1 : undefined}
           aria-hidden={navVisible ? true : undefined}
         >

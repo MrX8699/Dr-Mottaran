@@ -7,7 +7,8 @@ import { localizedHref, type Language } from "@/lib/i18n"
 // Landing pages for local and service searches ("fisioterapista imola",
 // "onde d'urto imola"); their layout lives in src/lib/landingPages.ts
 // and their titles and descriptions in src/lib/seo.ts.
-// LocationKey: the two studios (ids in site.locations). AreaKey: nearby towns
+// LocationKey: the towns with a studio (site.locations[].page; /imola/
+// covers both Imola addresses). AreaKey: nearby towns
 // whose pages explain which studio is closest; there is no studio there.
 export type LocationKey = "imola" | "portomaggiore"
 export type AreaKey = "argenta" | "ferrara"
@@ -24,6 +25,7 @@ export const serviceSlugs: Record<ServiceKey, string> = {
   instrumental: "onde-urto-tecarterapia-laser",
 }
 
+export const locationKeys: LocationKey[] = ["imola", "portomaggiore"]
 export const areaKeys: AreaKey[] = ["argenta", "ferrara"]
 
 export function serviceKeyFromSlug(slug: string): ServiceKey | undefined {

@@ -33,12 +33,12 @@ const pages: Record<Language, Record<PageKey, { title: string; absolute?: boolea
     imola: {
       title: "Fisioterapista a Imola | Dr. Luca Mottaran",
       absolute: true,
-      description: "Fisioterapista a Imola in Via Banfi 42: fisioterapia sportiva, riabilitazione post operatoria, terapia manuale e onde d'urto. Solo su appuntamento.",
+      description: "Fisioterapista e chinesiologo a Imola: fisioterapia sportiva, riabilitazione dopo un intervento, terapia manuale e onde d'urto. Prenota su WhatsApp o al telefono.",
     },
     portomaggiore: {
-      title: "Fisioterapista a Portomaggiore e Gambulaga | Dr. Luca Mottaran",
+      title: "Fisioterapista a Portomaggiore e Gambulaga | Dr. Mottaran",
       absolute: true,
-      description: "Fisioterapista a Gambulaga di Portomaggiore (FE), Via Gambulaga Masi 104, vicino ad Argenta e Ferrara. Riabilitazione, terapia manuale, sport. Solo su appuntamento.",
+      description: "Fisioterapista a Portomaggiore, studio a Gambulaga: mal di schiena, cervicale, infortuni, riabilitazione dopo un intervento. Prenota su WhatsApp o al telefono.",
     },
     argenta: {
       title: "Fisioterapista vicino ad Argenta | Dr. Luca Mottaran",
@@ -97,12 +97,12 @@ const pages: Record<Language, Record<PageKey, { title: string; absolute?: boolea
     imola: {
       title: "Physiotherapist in Imola, Italy | Dr. Luca Mottaran",
       absolute: true,
-      description: "Physiotherapist in Imola, Italy, at Via Banfi 42: sports physiotherapy, rehab after surgery, manual therapy and shockwave therapy. By appointment only.",
+      description: "Physiotherapist and kinesiologist in Imola, Italy: sports physiotherapy, rehab after surgery, manual therapy and shockwave therapy. Book on WhatsApp or by phone.",
     },
     portomaggiore: {
-      title: "Physiotherapist in Portomaggiore and Gambulaga | Dr. Luca Mottaran",
+      title: "Physiotherapist in Portomaggiore and Gambulaga | Dr. Mottaran",
       absolute: true,
-      description: "Physiotherapist in Gambulaga, Portomaggiore (Ferrara), at Via Gambulaga Masi 104, near Argenta and Ferrara. Rehabilitation, manual therapy, sport. By appointment only.",
+      description: "Physiotherapist in Portomaggiore, at the Gambulaga studio: back and neck pain, sports injuries and rehab after surgery. Book on WhatsApp or by phone.",
     },
     argenta: {
       title: "Physiotherapist near Argenta | Dr. Luca Mottaran",

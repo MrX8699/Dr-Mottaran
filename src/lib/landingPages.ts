@@ -31,11 +31,12 @@ export const landingPages: Record<LandingKey, LandingPage> = {
     kind: "location",
     sections: [
       { id: "services", paragraphs: 1, links: serviceKeys },
+      { id: "who", paragraphs: 1, items: 6 },
       { id: "problems", paragraphs: 1, items: 6 },
       { id: "sport", paragraphs: 1 },
       { id: "booking", paragraphs: 1 },
     ],
-    faq: 4,
+    faq: 6,
     related: ["portomaggiore"],
   },
   portomaggiore: {

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "tsc --noEmit && next lint",
     "format": "biome format --write .",
-    "health": "node scripts/site-health.mjs"
+    "health": "node scripts/site-health.mjs",
+    "rankings": "node scripts/rankings.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

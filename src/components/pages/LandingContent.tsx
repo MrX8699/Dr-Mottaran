@@ -13,6 +13,7 @@ import { site, formatAddress, mapsUrl } from "@/lib/site"
 import { breadcrumbGraph } from "@/lib/structuredData"
 import { withBasePath } from "@/lib/basePath"
 import { whatsappUrl } from "@/lib/whatsapp"
+import { trackProps } from "@/lib/track"
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
@@ -118,6 +119,7 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
                 href={whatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
+                {...trackProps("whatsapp", { place: "landing" })}
                 className="w-full inline-flex items-center justify-center gap-3 bg-[#25D366] hover:brightness-95 text-white px-6 py-3 rounded-md font-medium transition-colors"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,6 +129,7 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
               </a>
               <a
                 href={`tel:${site.phone}`}
+                {...trackProps("phone", { place: "landing" })}
                 className="mt-3 w-full inline-flex items-center justify-center gap-3 border border-primary text-primary hover:bg-primary/5 px-6 py-3 rounded-md font-medium transition-colors"
               >
                 {site.phoneDisplay}
@@ -137,10 +140,10 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
               <ul className="space-y-4">
                 {site.locations.map((location) => (
                   <li key={location.id}>
-                    {location.id === page ? (
+                    {location.page === page ? (
                       <p className="font-medium text-foreground">{location.label}</p>
                     ) : (
-                      <Link href={pagePath(lang, location.id)} className="font-medium text-primary hover:text-primary/80 transition-colors">
+                      <Link href={pagePath(lang, location.page)} className="font-medium text-primary hover:text-primary/80 transition-colors">
                         {location.label}
                       </Link>
                     )}
@@ -149,10 +152,22 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
                       href={mapsUrl(location)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      {...trackProps("directions", { place: "landing", studio: location.id })}
                       className="text-sm text-primary hover:text-primary/80 transition-colors"
                     >
                       {t("contact.locations.directions")}
                     </a>
+                    {location.booking && (
+                      <a
+                        href={location.booking.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        {...trackProps("booking", { place: "landing", studio: location.id })}
+                        className="block text-sm text-primary hover:text-primary/80 transition-colors"
+                      >
+                        {t("contact.locations.book")} {location.booking.name}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -9,6 +9,7 @@ import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { withBasePath } from "@/lib/basePath"
 import { whatsappUrl } from "@/lib/whatsapp"
+import { trackProps } from "@/lib/track"
 
 export function AboutContent() {
   const { language } = useLanguage()
@@ -208,6 +209,7 @@ export function AboutContent() {
               href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
+              {...trackProps("whatsapp", { place: "cta" })}
               className="inline-flex items-center justify-center gap-3 bg-[#25D366] hover:brightness-95 text-white px-8 py-3 rounded-md font-medium transition-colors"
             >
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">

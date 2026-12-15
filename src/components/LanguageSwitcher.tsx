@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { alternateLanguagePath, type Language } from '@/lib/i18n'
+import { trackProps } from '@/lib/track'
 
 const options: { lang: Language; label: string; name: string }[] = [
   { lang: 'it', label: 'IT', name: 'Italiano' },
@@ -26,6 +27,7 @@ export function LanguageSwitcher() {
           lang={lang}
           aria-label={name}
           aria-current={language === lang ? 'true' : undefined}
+          {...(language === lang ? {} : trackProps('language', { to: lang }))}
           className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
             language === lang
               ? 'bg-primary text-primary-foreground shadow-sm'
