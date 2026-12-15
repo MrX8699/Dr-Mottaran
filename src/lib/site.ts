@@ -96,7 +96,7 @@ export const site = {
   // translations.ts): keep the two in step.
   analytics: {
     scriptSrc: "https://cloud.umami.is/script.js",
-    websiteId: "7a43aecc-4492-499a-bb8d-102728ed9bb2",
+    websiteId: "8aa61fa5-a22a-49c4-8c62-97cbbf65aa3c",
     domains: "drlucamottaran.it",
   },
 } as const
