@@ -35,9 +35,18 @@ const nextConfig = {
       assetPrefix: `/${repoName}/`,
     }),
   }),
+  // No image server on GitHub Pages: a custom loader points next/image at
+  // resized WebP copies made at build time (scripts/optimize-images.mjs),
+  // so phones download a 640 or 828 pixel image instead of the original.
   images: {
-    unoptimized: true,
+    loader: "custom",
+    loaderFile: "./src/lib/imageLoader.ts",
   },
 };
 
-module.exports = nextConfig;
+// The srcset widths live in an ES module shared with
+// scripts/optimize-images.mjs, so the config loads it with import().
+module.exports = async () => {
+  const { deviceSizes, imageSizes } = await import("./src/lib/imageWidths.mjs");
+  return { ...nextConfig, images: { ...nextConfig.images, deviceSizes, imageSizes } };
+};

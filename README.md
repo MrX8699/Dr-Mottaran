@@ -33,7 +33,8 @@ Open [http://localhost:3000](http://localhost:3000) for the Italian site and [ht
 |---|---|
 | `npm run dev` | Development server (Turbopack) |
 | `npm run lint` | TypeScript check (`tsc --noEmit`) and ESLint. Run this before pushing; the CI check and the release workflow run it too |
-| `npm run build` | Production build. With `GITHUB_PAGES=true` it is the static export used for GitHub Pages (output in `out/`) |
+| `npm run build` | Production build. With `GITHUB_PAGES=true` it is the static export used for GitHub Pages (output in `out/`). Runs `npm run images` first (the `prebuild` script) |
+| `npm run images` | Writes resized WebP copies of `public/images/*` to `public/_img/` (gitignored) for the image loader (`scripts/optimize-images.mjs`) |
 | `npm run start` | Serve a production build (server mode) |
 | `npm run format` | Format `src/` with Biome (`biome format --write .`) |
 | `npm run health` | Site health check (`scripts/site-health.mjs`): live pages, redirects, certificate, domain, DNS, releases, CI, Dependabot, `npm audit`. Writes `monitoring/site-health.json` for the Site Health dashboard. Safe while `npm run dev` runs |
@@ -78,13 +79,16 @@ src/
     site.ts          Name, phone, email, addresses, Google Maps listings, hours, social links, site URL, analytics ID (single source of truth)
     routes.ts        Every page and its URL (pagePath, hreflang alternates, service page slugs)
     seo.ts           Page titles, descriptions, canonical URLs, Open Graph
+    imageLoader.ts, imageWidths.mjs  next/image loader and the image widths for the static export (see "Images" below)
     landingPages.ts  Sections, photos, FAQ count and related links of the location, area and service pages
     structuredData.ts  schema.org JSON-LD (WebSite, Person, Physiotherapy, ProfilePage, BreadcrumbList)
     translations.ts  All visible text, in "it" and "en"
     i18n.ts          Language helpers (localizedHref, alternateLanguagePath)
 public/
   images/, og.jpg, og-en.jpg, CNAME
+  _img/              Resized copies of images/, made by the build (gitignored)
 scripts/
+  optimize-images.mjs  Resized WebP copies of the photos ("npm run images", runs before every build)
   site-health.mjs    Site health check for the monitoring dashboard ("npm run health")
 monitoring/          Output of the health check and its daily history (gitignored, local only)
 ```
@@ -96,6 +100,7 @@ Conventions:
 - **Languages:** the language comes from the URL (`/` Italian, `/en` English). Internal links use `localizedHref(language, path)`, or `pagePath(language, page)` from `src/lib/routes.ts`.
 - **Area pages:** `/argenta/` and `/ferrara/` are for people searching from nearby towns. There is no studio in those places: each page says so and points to the closest studio (Gambulaga). Never write that the practice is located in a town where it has no studio, and keep the facts on them (towns, addresses) in line with `areaServed` in `src/lib/site.ts`, which feeds the structured data.
 - **Location, area and service pages:** `/imola/`, `/portomaggiore/`, `/argenta/`, `/ferrara/` and `/services/<slug>/` (sports physiotherapy, rehab after surgery, manual therapy and TMJ, shockwave/Tecar/laser) share one template. To add one: a key and URL in `src/lib/routes.ts`, title and description in `src/lib/seo.ts`, sections in `src/lib/landingPages.ts`, text under `landing.<key>.` in `src/lib/translations.ts` (both languages). The sitemap picks it up automatically.
+- **Images:** put photos in `public/images/` at full quality and show them with `next/image` (`fill`, plus a `sizes` prop when the photo is narrower than the screen, such as `(min-width: 768px) 50vw, 100vw` in a two column grid). GitHub Pages has no image server, so the build makes resized WebP copies (384 to 1920 pixels wide, never wider than the original) and the loader in `src/lib/imageLoader.ts` lists them in each image's `srcset`; phones download the small ones. `npm run dev` shows the original files. Share images (`og.jpg`) and the portrait in the structured data use the originals.
 - **Visit statistics:** Umami Cloud (Hobby plan, EU data region), dashboard at `https://cloud.umami.is`. The script is added by `src/components/Analytics.tsx` only when `analytics.websiteId` in `src/lib/site.ts` is set, and only counts visits on `drlucamottaran.it`, so local previews are never counted. To switch it off, empty `websiteId` and update the privacy policy.
 - **Privacy:** the privacy policy (`/privacy/`, structure in `src/components/pages/PrivacyContent.tsx`, text under `privacy.` in `src/lib/translations.ts`) describes what the site does today: no cookies, no browser storage, cookieless visit statistics with Umami Cloud (the only script loaded from another domain), and a contact form that only opens WhatsApp. Anything that changes this (another analytics tool, an embedded map or video, Google Fonts, a form backend, a booking widget, a new host) must update the policy and its "last updated" date in the same change, and may need a consent banner first. The footer links to the policy on every page, and a short notice under the contact form links to it.
 

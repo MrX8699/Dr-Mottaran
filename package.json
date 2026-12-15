@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0 --turbopack",
+    "prebuild": "node scripts/optimize-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit && next lint",
+    "images": "node scripts/optimize-images.mjs",
     "format": "biome format --write .",
     "health": "node scripts/site-health.mjs"
   },
@@ -30,6 +32,7 @@
     "eslint": "^9.27.0",
     "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.33",
+    "sharp": "^0.35.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3"
   },

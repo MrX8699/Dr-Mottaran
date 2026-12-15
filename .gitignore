@@ -45,3 +45,6 @@ next-env.d.ts
 
 # site health check output (scripts/site-health.mjs)
 /monitoring/
+
+# resized image copies, made before each build (scripts/optimize-images.mjs)
+/public/_img/

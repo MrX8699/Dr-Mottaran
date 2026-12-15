@@ -76,6 +76,7 @@ export function ApproachContent() {
                   src={src}
                   alt={t(altKey)}
                   fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
                   className={`object-cover transition-opacity duration-1000 ease-in-out ${
                     index === activeImage ? "opacity-100" : "opacity-0"
                   }`}
