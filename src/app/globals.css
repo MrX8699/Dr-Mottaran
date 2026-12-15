@@ -18,14 +18,14 @@ html {
     --popover: 0 0% 100%;
     --popover-foreground: 216 14% 12%;
     /* Primary: verde acqua */
-    --primary: 174 100% 37%; /* ~#00BFA5 */
+    --primary: 174 100% 24.5%; /* ~#007D70, dark enough for text on white (WCAG AA) */
     --primary-foreground: 0 0% 100%;
     /* Secondary: soft azzurro */
-    --secondary: 204 80% 65%; /* ~#4FC3F7 */
-    --secondary-foreground: 0 0% 0%;
+    --secondary: 204 80% 38.5%; /* ~#1472B1, white text on it passes WCAG AA down to text-white/90 */
+    --secondary-foreground: 0 0% 100%;
     /* muted / subtle surfaces */
     --muted: 210 20% 96%;
-    --muted-foreground: 215 10% 50%;
+    --muted-foreground: 215 10% 44%;
     /* accent for small highlights */
     --accent: 195 80% 50%; /* complementary teal */
     --accent-foreground: 0 0% 100%;

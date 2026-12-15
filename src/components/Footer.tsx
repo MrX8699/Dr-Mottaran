@@ -18,32 +18,32 @@ export function Footer() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           <div>
             <h3 className="font-serif text-2xl font-medium mb-4">{t('footer.name')}</h3>
-            <p className="text-white/80">
+            <p className="text-white/90">
               {t('footer.description')}
             </p>
           </div>
           <div>
             <h4 className="text-lg font-semibold mb-4">{t('footer.quickLinks')}</h4>
             <ul className="space-y-2">
-              <li><Link href={localizedHref(language, "/about")} className="text-white/80 hover:text-white transition-colors">{t('nav.about')}</Link></li>
-              <li><Link href={localizedHref(language, "/services")} className="text-white/80 hover:text-white transition-colors">{t('nav.services')}</Link></li>
-              <li><Link href={localizedHref(language, "/approach")} className="text-white/80 hover:text-white transition-colors">{t('nav.approach')}</Link></li>
-              <li><Link href={localizedHref(language, "/#contact")} className="text-white/80 hover:text-white transition-colors">{t('nav.contact')}</Link></li>
+              <li><Link href={localizedHref(language, "/about")} className="text-white/90 hover:text-white transition-colors">{t('nav.about')}</Link></li>
+              <li><Link href={localizedHref(language, "/services")} className="text-white/90 hover:text-white transition-colors">{t('nav.services')}</Link></li>
+              <li><Link href={localizedHref(language, "/approach")} className="text-white/90 hover:text-white transition-colors">{t('nav.approach')}</Link></li>
+              <li><Link href={localizedHref(language, "/#contact")} className="text-white/90 hover:text-white transition-colors">{t('nav.contact')}</Link></li>
               {locationKeys.map((key) => (
                 <li key={key}>
-                  <Link href={pagePath(language, key)} className="text-white/80 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
+                  <Link href={pagePath(language, key)} className="text-white/90 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
                 </li>
               ))}
               {areaKeys.map((key) => (
                 <li key={key}>
-                  <Link href={pagePath(language, key)} className="text-white/80 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
+                  <Link href={pagePath(language, key)} className="text-white/90 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
                 </li>
               ))}
             </ul>
           </div>
           <div>
             <h4 className="text-lg font-semibold mb-4">{t('footer.contact')}</h4>
-            <address className="not-italic space-y-3 text-white/80">
+            <address className="not-italic space-y-3 text-white/90">
               {site.locations.map((location) => (
                 <p key={location.id}>
                   <a href={mapsUrl(location)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" {...trackProps("directions", { place: "footer", studio: location.id })}>
@@ -85,7 +85,7 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <div className="border-t border-white/20 pt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 text-center text-white/60">
+        <div className="border-t border-white/20 pt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 text-center text-white/90">
           <p>&copy; {new Date().getFullYear()} {t('footer.copyright')}</p>
           <Link href={pagePath(language, "privacy")} className="hover:text-white transition-colors">{t('footer.privacy')}</Link>
         </div>
