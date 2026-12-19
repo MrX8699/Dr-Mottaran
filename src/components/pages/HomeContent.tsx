@@ -18,6 +18,7 @@ import { Footer } from "@/components/Footer"
 import Link from "next/link"
 import Image from 'next/image'
 import { withBasePath } from "@/lib/basePath"
+import { HIDE_LOCATIONS } from "@/lib/hideLocations"
 
 // Hero images rotation (public/ folder). Decorative, so they keep an empty
 // alt unless an entry sets altKey. The first one is the LCP image, so it is
@@ -377,7 +378,13 @@ export function HomeContent() {
             </div>
           </div>
 
+          {/* Temporary: no studios or addresses (src/lib/hideLocations.ts), just the hours */}
+          {HIDE_LOCATIONS && (
+            <p className="mt-10 text-center text-foreground/75">{t('contact.hours')}</p>
+          )}
+
           {/* Locations */}
+          {!HIDE_LOCATIONS && (
           <div className="mt-12">
             <h3 className="font-serif text-2xl md:text-3xl font-medium text-foreground text-center mb-2">{t('contact.locations.title')}</h3>
             <p className="text-center text-foreground/75 mb-6">{t('contact.hours')}</p>
@@ -432,6 +439,7 @@ export function HomeContent() {
               ))}
             </p>
           </div>
+          )}
         </div>
       </section>
 

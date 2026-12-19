@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer"
 import { getTranslation } from "@/lib/translations"
 import type { Language } from "@/lib/i18n"
 import { site, formatAddress } from "@/lib/site"
+import { HIDE_LOCATIONS } from "@/lib/hideLocations"
 import { trackProps } from "@/lib/track"
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
@@ -120,15 +121,19 @@ export function PrivacyContent({ lang }: { lang: Language }) {
                       <a href={`mailto:${site.email}`} className="text-primary hover:text-primary/80 transition-colors" {...trackProps("email", { place: "privacy" })}>{site.email}</a>
                     </dd>
                     <dt className="font-semibold text-foreground">{t("privacy.controller.phone")}</dt>
-                    <dd className="mb-3 sm:mb-0">
+                    <dd className={HIDE_LOCATIONS ? undefined : "mb-3 sm:mb-0"}>
                       <a href={`tel:${site.phone}`} className="text-primary hover:text-primary/80 transition-colors" {...trackProps("phone", { place: "privacy" })}>{site.phoneDisplay}</a>
                     </dd>
-                    <dt className="font-semibold text-foreground">{t("privacy.controller.locations")}</dt>
-                    <dd>
-                      {site.locations.map((location) => (
-                        <span key={location.id} className="block">{formatAddress(location)}</span>
-                      ))}
-                    </dd>
+                    {!HIDE_LOCATIONS && (
+                      <>
+                        <dt className="font-semibold text-foreground">{t("privacy.controller.locations")}</dt>
+                        <dd>
+                          {site.locations.map((location) => (
+                            <span key={location.id} className="block">{formatAddress(location)}</span>
+                          ))}
+                        </dd>
+                      </>
+                    )}
                   </dl>
                 )}
                 {links && (

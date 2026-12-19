@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { SITE_URL, site } from "@/lib/site"
 import type { Language } from "@/lib/i18n"
 import { languageAlternates, pagePath, type PageKey } from "@/lib/routes"
+import { HIDE_LOCATIONS, isHiddenPage, ogAltWithoutPlaces, seoWithoutPlaces } from "@/lib/hideLocations"
 
 // `absolute` titles already contain the name and skip the root
 // "%s | Dr. Luca Mottaran" template; the others get it appended.
@@ -145,12 +146,15 @@ const ogAlt: Record<Language, string> = {
 }
 
 export function ogImage(lang: Language) {
-  return { url: site.ogImage[lang], width: 1200, height: 630, alt: ogAlt[lang] }
+  return { url: site.ogImage[lang], width: 1200, height: 630, alt: HIDE_LOCATIONS ? ogAltWithoutPlaces[lang] : ogAlt[lang] }
 }
 
 // Shared by both root layouts ("/" Italian, "/en" English).
+// Temporary: titles without towns while locations are hidden (src/lib/hideLocations.ts)
+const pageText = (lang: Language, page: PageKey) => (HIDE_LOCATIONS && seoWithoutPlaces[lang][page]) || pages[lang][page]
+
 export function rootMetadata(lang: Language): Metadata {
-  const { title, description } = pages[lang].home
+  const { title, description } = pageText(lang, "home")
   return {
     metadataBase: new URL(SITE_URL),
     // Pages set their own title/description via pageMetadata(); these
@@ -167,7 +171,10 @@ export function rootMetadata(lang: Language): Metadata {
 }
 
 export function pageMetadata(lang: Language, page: PageKey): Metadata {
-  const { title, absolute, description } = pages[lang][page]
+  // Hidden town pages only redirect to the home page: keep them out of search.
+  if (isHiddenPage(page)) return { title: site.name, robots: { index: false, follow: true } }
+
+  const { title, absolute, description } = pageText(lang, page)
   const path = pagePath(lang, page)
 
   return {

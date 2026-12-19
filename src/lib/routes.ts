@@ -25,8 +25,11 @@ export const serviceSlugs: Record<ServiceKey, string> = {
   instrumental: "onde-urto-tecarterapia-laser",
 }
 
-export const locationKeys: LocationKey[] = ["imola", "portomaggiore"]
-export const areaKeys: AreaKey[] = ["argenta", "ferrara"]
+// Empty while locations are hidden (src/lib/hideLocations.ts); the check is
+// written out in full so the town names are left out of the browser code.
+const hidePlaces = process.env.NEXT_PUBLIC_HIDE_LOCATIONS === "true"
+export const locationKeys: LocationKey[] = hidePlaces ? [] : ["imola", "portomaggiore"]
+export const areaKeys: AreaKey[] = hidePlaces ? [] : ["argenta", "ferrara"]
 
 export function serviceKeyFromSlug(slug: string): ServiceKey | undefined {
   return (Object.keys(serviceSlugs) as ServiceKey[]).find((key) => serviceSlugs[key] === slug)
@@ -40,10 +43,10 @@ const paths: Record<PageKey, string> = {
   services: "/services/",
   approach: "/approach/",
   privacy: "/privacy/",
-  imola: "/imola/",
-  portomaggiore: "/portomaggiore/",
-  argenta: "/argenta/",
-  ferrara: "/ferrara/",
+  // The town pages, left out while locations are hidden.
+  ...((process.env.NEXT_PUBLIC_HIDE_LOCATIONS === "true"
+    ? {}
+    : { imola: "/imola/", portomaggiore: "/portomaggiore/", argenta: "/argenta/", ferrara: "/ferrara/" }) as Record<LocationKey | AreaKey, string>),
   sports: `/services/${serviceSlugs.sports}/`,
   postop: `/services/${serviceSlugs.postop}/`,
   manual: `/services/${serviceSlugs.manual}/`,
