@@ -1,6 +1,7 @@
 import { SITE_URL, site, mapsUrl } from "@/lib/site"
 import { localizedHref, type Language } from "@/lib/i18n"
 import { pagePath } from "@/lib/routes"
+import { HIDE_LOCATIONS } from "@/lib/hideLocations"
 
 // Every value here must match something visible on the site (Google's
 // structured data guidelines). No ratings, reviews or awards.
@@ -50,11 +51,13 @@ export function siteGraph(lang: Language) {
     telephone: site.phone,
     email: site.email,
     knowsAbout: knowsAbout[lang],
-    sameAs: site.sameAs,
-    worksFor: site.locations.map((location) => ({ "@id": ids.location(location.id) })),
+    // Temporary: no studios, and no Doctolib profile (its URL names the town)
+    // while locations are hidden (src/lib/hideLocations.ts).
+    sameAs: HIDE_LOCATIONS ? site.sameAs.filter((url) => !url.includes("doctolib")) : site.sameAs,
+    ...(HIDE_LOCATIONS ? {} : { worksFor: site.locations.map((location) => ({ "@id": ids.location(location.id) })) }),
   }
 
-  const locations = site.locations.map((location) => ({
+  const locations = (HIDE_LOCATIONS ? [] : site.locations).map((location) => ({
     "@type": "Physiotherapy",
     "@id": ids.location(location.id),
     name: `${site.name} (${location.label})`,

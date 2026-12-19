@@ -109,6 +109,15 @@ Conventions:
 - **Contact events:** every WhatsApp, phone, email, directions and booking link, and the language switch, carries `{...trackProps("whatsapp", { place: "hero" })}` (`src/lib/track.ts`); the contact form calls `track("contact-form")`. They show in Umami under Events, and in the dashboard's Contacts table. A new contact link gets the same props. Only the event name and these fixed values are sent, never what a visitor types; the privacy policy (`privacy.analytics.p1`) says so, so keep it in step when adding a kind of event.
 - **Privacy:** the privacy policy (`/privacy/`, structure in `src/components/pages/PrivacyContent.tsx`, text under `privacy.` in `src/lib/translations.ts`) describes what the site does today: no cookies, no browser storage, cookieless visit statistics with Umami Cloud (the only script loaded from another domain), and a contact form that only opens WhatsApp. Anything that changes this (another analytics tool, an embedded map or video, Google Fonts, a form backend, a booking widget, a new host) must update the policy and its "last updated" date in the same change, and may need a consent banner first. The footer links to the policy on every page, and a short notice under the contact form links to it.
 
+## Locations hidden (temporary, December 2026)
+
+Every studio, town and street address is currently hidden from the site: the visible pages, the page source, the JavaScript the browser downloads, the structured data, titles and share tags, and the sitemap. The town pages (`/imola/`, `/portomaggiore/`, `/argenta/`, `/ferrara/`) send visitors to the home page and are marked noindex, and the Maps and Doctolib links are gone. Club names containing a town are replaced by neutral wording.
+
+- **The switch:** `NEXT_PUBLIC_HIDE_LOCATIONS: "true"` in `next.config.js`. It is a build setting so the build can drop the hidden data entirely; code checks it as `process.env.NEXT_PUBLIC_HIDE_LOCATIONS === "true"` (or `HIDE_LOCATIONS` from `src/lib/hideLocations.ts`, where the place free copy and page titles also live).
+- **Original text:** every string that names a place is in `src/lib/placeTranslations.ts` (both languages), merged into `translations.ts` only when the switch is off. Edit those strings there.
+- **Share images:** `public/og.jpg` and `og-en.jpg` are copies without the town line; the originals are in `hidden-locations/` (not published).
+- **To bring everything back:** set the switch to `"false"`, copy `hidden-locations/og.jpg` and `og-en.jpg` back over `public/`, then commit and release. While the switch is on, the rest of this README describes the code as it is with locations shown.
+
 ## Monitoring
 
 The **Site Health dashboard** (a private Claude artifact, link in `CLAUDE.md`) shows whether the site is healthy, what to do about anything that isn't, visits from Umami and search numbers from Google and Bing.

@@ -26,6 +26,10 @@ const nextConfig = {
   // built with the right prefix for GitHub Pages project-page subpaths.
   env: {
     NEXT_PUBLIC_BASE_PATH: isGithubPages && repoName ? `/${repoName}` : "",
+    // TEMPORARY (December 2026): hides every studio, town and address from
+    // the site, page source and browser code included. Set to "false" and
+    // release to bring them back. Details in src/lib/hideLocations.ts.
+    NEXT_PUBLIC_HIDE_LOCATIONS: "true",
   },
   ...(isGithubPages && {
     output: "export",

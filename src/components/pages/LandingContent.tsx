@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import Image from "next/image"
 import { Card } from "@/components/ui/card"
 import { Nav } from "@/components/Nav"
@@ -14,6 +15,7 @@ import { breadcrumbGraph } from "@/lib/structuredData"
 import { withBasePath } from "@/lib/basePath"
 import { whatsappUrl } from "@/lib/whatsapp"
 import { trackProps } from "@/lib/track"
+import { HIDE_LOCATIONS, isHiddenPage } from "@/lib/hideLocations"
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
@@ -22,6 +24,9 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 // text from translations.ts. A server component: the language is passed in
 // by the route rather than read from context.
 export function LandingContent({ lang, page }: { lang: Language; page: LandingKey }) {
+  // Temporary: town pages send visitors to the home page (src/lib/hideLocations.ts)
+  if (isHiddenPage(page)) redirect(localizedHref(lang, "/"))
+
   const t = (key: string) => getTranslation(lang, key)
   const k = (suffix: string) => t(`landing.${page}.${suffix}`)
   const { kind, hero, sections, faq, related } = landingPages[page]
@@ -136,6 +141,7 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
               </a>
               <p className="mt-4 text-sm text-foreground/70">{t("contact.hours")}</p>
 
+              {!HIDE_LOCATIONS && (<>
               <h3 className="font-semibold text-foreground mt-6 mb-3">{t("contact.locations.title")}</h3>
               <ul className="space-y-4">
                 {site.locations.map((location) => (
@@ -171,6 +177,7 @@ export function LandingContent({ lang, page }: { lang: Language; page: LandingKe
                   </li>
                 ))}
               </ul>
+              </>)}
             </Card>
           </aside>
         </div>

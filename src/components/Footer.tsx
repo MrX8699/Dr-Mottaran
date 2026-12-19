@@ -7,6 +7,7 @@ import { localizedHref } from "@/lib/i18n"
 import { areaKeys, locationKeys, pagePath } from "@/lib/routes"
 import { site, formatAddress, mapsUrl } from "@/lib/site"
 import { trackProps } from "@/lib/track"
+import { HIDE_LOCATIONS } from "@/lib/hideLocations"
 
 export function Footer() {
   const { language } = useLanguage()
@@ -29,12 +30,12 @@ export function Footer() {
               <li><Link href={localizedHref(language, "/services")} className="text-white/90 hover:text-white transition-colors">{t('nav.services')}</Link></li>
               <li><Link href={localizedHref(language, "/approach")} className="text-white/90 hover:text-white transition-colors">{t('nav.approach')}</Link></li>
               <li><Link href={localizedHref(language, "/#contact")} className="text-white/90 hover:text-white transition-colors">{t('nav.contact')}</Link></li>
-              {locationKeys.map((key) => (
+              {!HIDE_LOCATIONS && locationKeys.map((key) => (
                 <li key={key}>
                   <Link href={pagePath(language, key)} className="text-white/90 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
                 </li>
               ))}
-              {areaKeys.map((key) => (
+              {!HIDE_LOCATIONS && areaKeys.map((key) => (
                 <li key={key}>
                   <Link href={pagePath(language, key)} className="text-white/90 hover:text-white transition-colors">{t(`landing.${key}.name`)}</Link>
                 </li>
@@ -44,7 +45,7 @@ export function Footer() {
           <div>
             <h4 className="text-lg font-semibold mb-4">{t('footer.contact')}</h4>
             <address className="not-italic space-y-3 text-white/90">
-              {site.locations.map((location) => (
+              {!HIDE_LOCATIONS && site.locations.map((location) => (
                 <p key={location.id}>
                   <a href={mapsUrl(location)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" {...trackProps("directions", { place: "footer", studio: location.id })}>
                     {formatAddress(location)}
@@ -54,6 +55,11 @@ export function Footer() {
               <p>
                 <a href={`tel:${site.phone}`} className="hover:text-white transition-colors" {...trackProps("phone", { place: "footer" })}>{site.phoneDisplay}</a>
               </p>
+              {HIDE_LOCATIONS && (
+                <p>
+                  <a href={`mailto:${site.email}`} className="hover:text-white transition-colors break-words" {...trackProps("email", { place: "footer" })}>{site.email}</a>
+                </p>
+              )}
               <p>{t('contact.hours')}</p>
             </address>
           </div>
