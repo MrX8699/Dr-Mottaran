@@ -24,7 +24,7 @@ export type LandingPage = {
   related: LandingKey[]
 }
 
-export const serviceKeys: ServiceKey[] = ["sports", "postop", "manual", "instrumental"]
+export const serviceKeys: ServiceKey[] = ["sports", "postop", "manual", "instrumental", "kinesiology", "massage"]
 
 export const landingPages: Record<LandingKey, LandingPage> = {
   imola: {
@@ -80,7 +80,7 @@ export const landingPages: Record<LandingKey, LandingPage> = {
       { id: "experience", paragraphs: 2 },
     ],
     faq: 0,
-    related: ["postop", "manual", "instrumental"],
+    related: ["massage", "postop", "manual"],
   },
   postop: {
     kind: "service",
@@ -116,5 +116,27 @@ export const landingPages: Record<LandingKey, LandingPage> = {
     ],
     faq: 0,
     related: ["manual", "sports", "postop"],
+  },
+  kinesiology: {
+    kind: "service",
+    hero: "/images/movimento.webp",
+    sections: [
+      { id: "what", paragraphs: 2 },
+      { id: "who", paragraphs: 1, items: 5 },
+      { id: "how", paragraphs: 1, items: 4 },
+    ],
+    faq: 3,
+    related: ["postop", "sports", "manual"],
+  },
+  massage: {
+    kind: "service",
+    hero: "/images/luca-mottaran-bordo-vasca.webp",
+    sections: [
+      { id: "what", paragraphs: 2 },
+      { id: "sport", paragraphs: 1, items: 4 },
+      { id: "when", paragraphs: 1, items: 5 },
+    ],
+    faq: 2,
+    related: ["sports", "manual", "kinesiology"],
   },
 }
