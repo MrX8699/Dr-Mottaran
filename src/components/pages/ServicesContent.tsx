@@ -99,7 +99,7 @@ export function ServicesContent() {
                 <li>{t('servicesPage.sportsMassage.item3')}</li>
                 <li>{t('servicesPage.sportsMassage.item4')}</li>
               </ul>
-              <MoreLink href={more("sports")} className="mt-4 text-sm">{t('landing.more')}</MoreLink>
+              <MoreLink href={more("massage")} className="mt-4 text-sm">{t('landing.more')}</MoreLink>
             </Card>
 
             {/* Functional Postural Re-education */}
@@ -112,6 +112,7 @@ export function ServicesContent() {
                 <li>{t('servicesPage.postural.item3')}</li>
                 <li>{t('servicesPage.postural.item4')}</li>
               </ul>
+              <MoreLink href={more("kinesiology")} className="mt-4 text-sm">{t('landing.more')}</MoreLink>
             </Card>
 
             {/* Kinesiology Consulting */}
@@ -124,6 +125,7 @@ export function ServicesContent() {
                 <li>{t('servicesPage.kinesiology.item3')}</li>
                 <li>{t('servicesPage.kinesiology.item4')}</li>
               </ul>
+              <MoreLink href={more("kinesiology")} className="mt-4 text-sm">{t('landing.more')}</MoreLink>
             </Card>
 
             {/* Injury Prevention */}

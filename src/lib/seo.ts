@@ -71,6 +71,16 @@ const pages: Record<Language, Record<PageKey, { title: string; absolute?: boolea
       absolute: true,
       description: "Onde d'urto, tecarterapia, laser Yag ad alta potenza, ultrasuoni ed ecografia a Imola e Portomaggiore, sempre dentro un percorso di fisioterapia.",
     },
+    kinesiology: {
+      title: "Chinesiologo: postura ed esercizio terapeutico | Dr. Luca Mottaran",
+      absolute: true,
+      description: "Il Dott. Luca Mottaran è fisioterapista e chinesiologo: programmi di esercizi per postura, forza e controllo del movimento, durante la riabilitazione e dopo.",
+    },
+    massage: {
+      title: "Massoterapia e massaggio sportivo | Dr. Luca Mottaran",
+      absolute: true,
+      description: "Massoterapia e massaggio sportivo prima e dopo la gara, per contratture e trigger point, con il Dott. Luca Mottaran, fisioterapista e massaggiatore di una società di nuoto agonistico.",
+    },
   },
   en: {
     home: {
@@ -134,6 +144,16 @@ const pages: Record<Language, Record<PageKey, { title: string; absolute?: boolea
       title: "Shockwave, Tecar and laser therapy in Imola | Dr. Luca Mottaran",
       absolute: true,
       description: "Shockwave therapy, Tecar therapy, high power Yag laser and ultrasound in Imola and Portomaggiore, always as part of a physiotherapy plan.",
+    },
+    kinesiology: {
+      title: "Kinesiologist: posture and exercise therapy | Dr. Luca Mottaran",
+      absolute: true,
+      description: "Dr. Luca Mottaran is a physiotherapist and kinesiologist: exercise programmes for posture, strength and movement control, during rehabilitation and afterwards.",
+    },
+    massage: {
+      title: "Massage therapy and sports massage | Dr. Luca Mottaran",
+      absolute: true,
+      description: "Massage therapy and sports massage before and after competition, for muscle knots and trigger points, with Dr. Luca Mottaran, physiotherapist and massage therapist for a competitive swimming club.",
     },
   },
 }

@@ -12,7 +12,7 @@ import { localizedHref, type Language } from "@/lib/i18n"
 // whose pages explain which studio is closest; there is no studio there.
 export type LocationKey = "imola" | "portomaggiore"
 export type AreaKey = "argenta" | "ferrara"
-export type ServiceKey = "sports" | "postop" | "manual" | "instrumental"
+export type ServiceKey = "sports" | "postop" | "manual" | "instrumental" | "kinesiology" | "massage"
 export type LandingKey = LocationKey | AreaKey | ServiceKey
 export type PageKey = "home" | "about" | "services" | "approach" | "privacy" | LandingKey
 
@@ -23,6 +23,8 @@ export const serviceSlugs: Record<ServiceKey, string> = {
   postop: "riabilitazione-post-operatoria",
   manual: "terapia-manuale-atm",
   instrumental: "onde-urto-tecarterapia-laser",
+  kinesiology: "chinesiologia-postura",
+  massage: "massoterapia-massaggio-sportivo",
 }
 
 // Empty while locations are hidden (src/lib/hideLocations.ts); the check is
@@ -51,6 +53,8 @@ const paths: Record<PageKey, string> = {
   postop: `/services/${serviceSlugs.postop}/`,
   manual: `/services/${serviceSlugs.manual}/`,
   instrumental: `/services/${serviceSlugs.instrumental}/`,
+  kinesiology: `/services/${serviceSlugs.kinesiology}/`,
+  massage: `/services/${serviceSlugs.massage}/`,
 }
 
 export const pagePath = (lang: Language, page: PageKey) => localizedHref(lang, paths[page])
