@@ -11,7 +11,8 @@
     "images": "node scripts/optimize-images.mjs",
     "format": "biome format --write .",
     "health": "node scripts/site-health.mjs",
-    "rankings": "node scripts/rankings.mjs"
+    "rankings": "node scripts/rankings.mjs",
+    "control-center": "node scripts/control-center.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",

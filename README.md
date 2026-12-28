@@ -39,6 +39,7 @@ Open [http://localhost:3000](http://localhost:3000) for the Italian site and [ht
 | `npm run format` | Format `src/` with Biome (`biome format --write .`) |
 | `npm run health` | Site health check (`scripts/site-health.mjs`): live pages, redirects, certificate, domain, DNS, releases, CI, Dependabot, `npm audit`, plus visits, contact clicks and Google positions. Writes `monitoring/site-health.json` for the Site Health dashboard. Safe while `npm run dev` runs |
 | `npm run rankings` | Google position check for the tracked searches (`scripts/rankings.mjs`, via SerpApi). `npm run health` runs it once a day by itself; run it alone with `--force` to check again, `--deep` to look at pages 2 and 3 too |
+| `npm run control-center -- <data.json>` | Merges the latest health results into the control center's numbers (`scripts/control-center.mjs`). Run after `npm run health`; writes `monitoring/control-center.json` |
 
 **Do not run `npm run build` or `npm run start` in the same folder while `npm run dev` is running.** They write to the same `.next` folder and corrupt the dev server's cache (the browser shows "Internal Server Error"). If that happens: stop the dev server, delete `.next`, restart `npm run dev`. For a local production check, build in a separate worktree:
 
@@ -124,6 +125,7 @@ The **Site Health dashboard** (a private Claude artifact, link in `CLAUDE.md`) s
 
 - Every morning a scheduled Claude task (`mottaran-site-health`, in the Claude desktop app) reads Umami, Search Console and Bing in the app's browser, runs `npm run health`, and uploads the result to the dashboard. It runs only while the computer is on and the Claude app is open, and catches up on the next run.
 - To refresh it any time, ask Claude in this project to "refresh the dashboard", or press Run now on the task in the app.
+- The **control center** (a second private artifact, link in `CLAUDE.md`) shows the same numbers as a day by day graph with links to every tool. The morning task updates it too, and its Refresh stats button asks Claude for a new reading. Its numbers live in the artifact's own `data.json`, which `scripts/control-center.mjs` updates without losing earlier days.
 - `monitoring/history.json` keeps one row per day. It exists only on this computer and is the only copy of the trend, so keep it.
 - **Contacts:** how many visitors tapped WhatsApp, the phone number, the email, directions or Doctolib, and sent the form, over 7 and 30 days (Umami events, see "Contact events" above).
 - **Rankings:** for the searches in `TARGETS` (`scripts/rankings.mjs`: "fisioterapista imola", "fisioterapista gambulaga", "motta", "mottaran", "lucamottaran") the position Google gives today, searched on a phone from Imola, the Province of Ferrara or Italy, whether the practice shows in the Maps box, and Search Console's average position, clicks and impressions for the same search. The daily position comes from SerpApi's free plan (250 searches a month; the check uses about 160).
